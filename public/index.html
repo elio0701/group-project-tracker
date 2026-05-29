@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="macaron">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小组作业追踪</title>
+<style>
+:root, [data-theme="macaron"] {
+  --bg: #FFFBF7; --bg-secondary: #FFF5F0;
+  --card: rgba(255,255,255,0.82); --card-solid: #FFFFFF;
+  --card-border: rgba(255,180,160,0.25);
+  --text: #3D3050; --text-secondary: #8B7DA8; --text-muted: #B8A8CC;
+  --heading: #2D1F3D; --primary: #FF7BA6; --primary-hover: #FF5C8D;
+  --primary-light: rgba(255,123,166,0.1); --primary-glow: rgba(255,123,166,0.2);
+  --success: #7BC9A0; --success-light: rgba(123,201,160,0.15);
+  --warning: #FFD166; --warning-light: rgba(255,209,102,0.2);
+  --danger: #FF7B7B; --danger-light: rgba(255,123,123,0.12);
+  --border: #F0E6F0; --border-light: #F8F0F5;
+  --shadow-sm: 0 1px 2px rgba(80,40,80,0.04);
+  --shadow: 0 2px 8px rgba(80,40,80,0.06);
+  --shadow-md: 0 4px 16px rgba(80,40,80,0.08);
+  --shadow-lg: 0 8px 32px rgba(80,40,80,0.1);
+  --radius: 16px; --radius-sm: 12px; --radius-xs: 8px;
+  --glass-bg: rgba(255,255,255,0.65); --glass-blur: blur(14px);
+  --header-gradient: linear-gradient(135deg, #FF8FAB 0%, #C3AED6 50%, #8ECAE6 100%);
+  --avatar-gradient: linear-gradient(135deg, #FF8FAB, #C3AED6);
+  --progress-bg: #F0E6F0; --progress-fill: linear-gradient(90deg, #FF7BA6, #C3AED6);
+  --input-bg: #FFFAF8;
+  --tag-todo-bg: #FFF3E0; --tag-todo-text: #B85C00;
+  --tag-doing-bg: #E8F4FD; --tag-doing-text: #2563A0;
+  --tag-done-bg: #E6F7EE; --tag-done-text: #1A6B3C;
+  --tag-pending-bg: #FFF8E1; --tag-pending-text: #8B6914;
+  --tag-reject-bg: #FFE8E5; --tag-reject-text: #A82020;
+  --rank-gold: linear-gradient(135deg, #FFD166, #FFB347);
+  --rank-silver: linear-gradient(135deg, #CBD5E1, #A8B5C4);
+  --rank-bronze: linear-gradient(135deg, #F4A460, #E8833A);
+  --scrollbar-thumb: #E0D4E5; --scrollbar-track: transparent;
+}
+[data-theme="cyber"] {
+  --bg: #0A0E14; --bg-secondary: #11161D;
+  --card: rgba(22,27,36,0.82); --card-solid: #161B24;
+  --card-border: rgba(0,255,209,0.08);
+  --text: #CDD6E0; --text-secondary: #7B8CA0; --text-muted: #4E5B6E;
+  --heading: #E6EDF3; --primary: #00FFC8; --primary-hover: #00E6B3;
+  --primary-light: rgba(0,255,200,0.08); --primary-glow: rgba(0,255,200,0.2);
+  --success: #3FB950; --success-light: rgba(63,185,80,0.12);
+  --warning: #D29922; --warning-light: rgba(210,153,34,0.15);
+  --danger: #F85149; --danger-light: rgba(248,81,73,0.1);
+  --border: #1E2A36; --border-light: #18222D;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow: 0 0 12px rgba(0,255,200,0.04);
+  --shadow-md: 0 0 24px rgba(0,255,200,0.06);
+  --shadow-lg: 0 0 40px rgba(0,255,200,0.08);
+  --radius: 14px; --radius-sm: 10px; --radius-xs: 6px;
+  --glass-bg: rgba(22,27,36,0.7); --glass-blur: blur(16px);
+  --header-gradient: none; --header-bg: rgba(13,17,23,0.9);
+  --avatar-gradient: linear-gradient(135deg, #00FFC8, #BC8CFF);
+  --progress-bg: #1E2A36; --progress-fill: linear-gradient(90deg, #00FFC8, #58A6FF);
+  --input-bg: #11161D;
+  --tag-todo-bg: rgba(210,153,34,0.15); --tag-todo-text: #FFB347;
+  --tag-doing-bg: rgba(88,166,255,0.12); --tag-doing-text: #58A6FF;
+  --tag-done-bg: rgba(63,185,80,0.12); --tag-done-text: #3FB950;
+  --tag-pending-bg: rgba(210,153,34,0.15); --tag-pending-text: #FFB347;
+  --tag-reject-bg: rgba(248,81,73,0.15); --tag-reject-text: #FF6B6B;
+  --rank-gold: linear-gradient(135deg, #FFD166, #FF8C00);
+  --rank-silver: linear-gradient(135deg, #A0AEC0, #718096);
+  --rank-bronze: linear-gradient(135deg, #ED8936, #C05621);
+  --scrollbar-thumb: #2D3748; --scrollbar-track: #0A0E14;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { transition: background 0.4s ease; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh;
+  -webkit-font-smoothing: antialiased; transition: background 0.4s ease, color 0.4s ease;
+}
+.container { max-width: 520px; margin: 0 auto; padding: 16px; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+/* 主题切换小按钮（内嵌式） */
+.theme-toggle {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+.theme-toggle:hover { transform: scale(1.1); border-color: var(--primary); }
+.theme-toggle:active { transform: scale(0.9); }
+
+/* 头部 */
+.header {
+  background: var(--glass-bg); backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--border); color: var(--text);
+  padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; transition: all 0.4s ease;
+}
+.header-left { min-width: 0; flex: 1; }
+.header-project-name { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-invite-code { font-size: 15px; font-weight: 700; margin-top: 1px; cursor: pointer; user-select: all; display: inline-flex; align-items: center; gap: 6px; color: var(--primary); transition: opacity 0.2s; }
+.header-invite-code:hover { opacity: 0.7; }
+.header-actions { display: flex; gap: 6px; }
+.header-btn {
+  background: var(--card); border: 1.5px solid var(--border); color: var(--text-secondary);
+  padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: all 0.25s ease; white-space: nowrap;
+}
+.header-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); transform: translateY(-1px); }
+.header-btn.danger:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-light); }
+
+/* 卡片 */
+.card {
+  background: var(--card); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow);
+  transition: all 0.35s ease; position: relative; overflow: hidden;
+}
+.card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--card-border), transparent); opacity: 0.5; }
+.card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+
+/* 表单 */
+.input-group { margin-bottom: 14px; }
+.input-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+.input-group input, .input-group textarea, .input-group select {
+  width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 15px; font-family: inherit;
+  transition: all 0.25s ease; background: var(--input-bg); color: var(--text);
+}
+.input-group input:hover, .input-group textarea:hover, .input-group select:hover { border-color: var(--text-muted); }
+.input-group input:focus, .input-group textarea:focus, .input-group select:focus { outline: none; border-color: var(--primary); background: var(--card-solid); box-shadow: 0 0 0 4px var(--primary-light); }
+.input-group textarea { resize: vertical; min-height: 64px; }
+
+/* 按钮 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 22px; border: none; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); letter-spacing: 0.01em; position: relative; overflow: hidden;
+}
+.btn::after { content: ''; position: absolute; inset: 0; background: transparent; transition: background 0.3s ease; border-radius: inherit; }
+.btn:hover::after { background: rgba(255,255,255,0.08); }
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--primary); color: #fff; width: 100%; box-shadow: 0 4px 12px var(--primary-glow); }
+.btn-primary:hover { box-shadow: 0 6px 20px var(--primary-glow); transform: translateY(-2px); }
+.btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--border); }
+.btn-outline:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-1px); }
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: var(--radius-xs); }
+.btn-success { background: var(--success); color: #fff; box-shadow: 0 2px 8px var(--success-light); }
+.btn-success:hover { box-shadow: 0 4px 14px var(--success-light); transform: translateY(-1px); }
+.btn-danger-sm { background: var(--danger-light); color: var(--danger); border: 1px solid transparent; font-size: 12px; padding: 6px 12px; border-radius: var(--radius-xs); }
+.btn-danger-sm:hover { background: var(--danger-light); border-color: var(--danger); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+/* 标签 */
+.tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; transition: all 0.3s ease; }
+.tag-todo { background: var(--tag-todo-bg); color: var(--tag-todo-text); }
+.tag-doing { background: var(--tag-doing-bg); color: var(--tag-doing-text); }
+.tag-done, .tag-verified { background: var(--tag-done-bg); color: var(--tag-done-text); }
+.tag-pending { background: var(--tag-pending-bg); color: var(--tag-pending-text); }
+.tag-rejected { background: var(--tag-reject-bg); color: var(--tag-reject-text); }
+
+/* 精力档位按钮 */
+.effort-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.effort-btn {
+  flex: 1; min-width: 60px; padding: 10px 6px; border-radius: var(--radius-xs);
+  border: 2px solid var(--border); background: var(--card-solid);
+  text-align: center; cursor: pointer; transition: all 0.25s ease;
+  font-size: 13px; font-weight: 600; color: var(--text-muted);
+}
+.effort-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.effort-btn.selected { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 700; box-shadow: 0 2px 8px var(--primary-glow); }
+
+/* 横向滑块 */
+.slider-group { margin-bottom: 16px; }
+.slider-group label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.slider-group input[type=range] { width: 100%; accent-color: var(--primary); }
+.slider-group .slider-val { font-weight: 700; color: var(--primary); }
+
+/* 转交历史 */
+.reassign-log { margin-top: 8px; padding: 8px 12px; background: var(--bg-secondary); border-radius: 8px; font-size: 11px; color: var(--text-secondary); }
+.reassign-log-item { padding: 3px 0; }
+.reassign-log-item:not(:last-child) { border-bottom: 1px solid var(--border); margin-bottom: 3px; padding-bottom: 3px; }
+
+/* 任务项 */
+.task-item {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+  transition: all 0.2s ease; gap: 8px;
+}
+.task-item:hover { background: var(--primary-light); margin: 0 -20px; padding: 14px 20px; border-radius: 10px; border-bottom-color: transparent; }
+.task-item:last-child { border-bottom: none; }
+.task-info { flex: 1; min-width: 0; }
+.task-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.task-title { font-weight: 700; font-size: 15px; color: var(--heading); }
+.task-meta { font-size: 12px; color: var(--text-secondary); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.task-actions { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; align-items: flex-start; }
+
+/* 打卡 */
+.checkin-item { padding: 14px 0; border-bottom: 1px solid var(--border); transition: all 0.2s ease; }
+.checkin-item:hover { background: var(--primary-light); margin: 0 -20px; padding: 14px 20px; border-radius: 10px; border-bottom-color: transparent; }
+.checkin-item:last-child { border-bottom: none; }
+.checkin-header { display: flex; justify-content: space-between; margin-bottom: 4px; align-items: center; }
+.checkin-name { font-weight: 700; font-size: 14px; color: var(--heading); }
+.checkin-time { font-size: 11px; color: var(--text-muted); }
+.checkin-body { font-size: 14px; color: var(--text); line-height: 1.5; }
+.checkin-effort { font-size: 12px; font-weight: 600; margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; color: var(--primary); }
+
+/* 选项卡 */
+.tabs {
+  display: flex; background: var(--card); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--card-border); border-radius: var(--radius);
+  margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow);
+}
+.tab {
+  flex: 1; text-align: center; padding: 14px 4px; font-size: 12px; font-weight: 700;
+  cursor: pointer; color: var(--text-muted);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; letter-spacing: 0.02em;
+}
+.tab::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 0; height: 3px; background: var(--primary); border-radius: 3px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.tab:hover { color: var(--text-secondary); background: var(--primary-light); }
+.tab.active { color: var(--primary); }
+.tab.active::after { width: 50%; box-shadow: 0 0 10px var(--primary-glow); }
+
+/* 报告 */
+.report-item { display: flex; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border); transition: all 0.25s ease; }
+.report-item:last-child { border-bottom: none; }
+.report-item:hover { background: var(--primary-light); margin: 0 -20px; padding: 16px 20px; border-radius: 12px; border-bottom-color: transparent; }
+.report-rank {
+  width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px; margin-right: 14px; flex-shrink: 0; color: #fff; box-shadow: var(--shadow-md);
+}
+.report-rank.gold { background: var(--rank-gold); }
+.report-rank.silver { background: var(--rank-silver); }
+.report-rank.bronze { background: var(--rank-bronze); }
+.report-rank.normal { background: transparent; color: var(--text-secondary); border: 2px solid var(--border); box-shadow: none; }
+.report-info { flex: 1; min-width: 0; }
+.report-name { font-weight: 700; font-size: 16px; color: var(--heading); }
+.report-detail { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+.report-score-val { font-size: 28px; font-weight: 900; color: var(--primary); line-height: 1; text-shadow: 0 0 20px var(--primary-glow); }
+
+/* 进度条 */
+.progress-bar { height: 8px; background: var(--progress-bg); border-radius: 10px; overflow: hidden; }
+.progress-bar-inner { height: 100%; background: var(--progress-fill); border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+.progress-bar-inner::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%; background: rgba(255,255,255,0.25); border-radius: 10px 10px 0 0; }
+
+/* 弹窗 */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; animation: fadeIn 0.2s ease; }
+.modal-overlay.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal { background: var(--card-solid); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 28px; width: 90%; max-width: 440px; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.modal h3 { margin-bottom: 20px; font-size: 19px; font-weight: 800; color: var(--heading); }
+
+/* 其他 */
+.empty { text-align: center; padding: 56px 16px; color: var(--text-secondary); }
+.empty-icon { font-size: 52px; margin-bottom: 14px; opacity: 0.6; }
+.empty p { margin-bottom: 4px; }
+.empty p:first-of-type { font-weight: 700; color: var(--text); }
+.flex-row { display: flex; gap: 10px; }
+.text-center { text-align: center; }
+.text-secondary { color: var(--text-secondary); font-size: 13px; }
+.text-muted { color: var(--text-muted); font-size: 12px; }
+.section-title { font-size: 12px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+.divider { display: flex; align-items: center; gap: 14px; margin: 24px 0; color: var(--text-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Toast */
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--heading); color: #fff; padding: 12px 28px; border-radius: 24px; font-size: 14px; font-weight: 600; z-index: 300; opacity: 0; pointer-events: none; box-shadow: var(--shadow-lg); transition: opacity 0.3s ease, transform 0.3s ease; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+/* 首页 Hero */
+.hero { text-align: center; padding: 44px 0 32px; }
+.hero-icon { width: 80px; height: 80px; border-radius: 24px; background: var(--header-gradient); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 38px; box-shadow: 0 8px 32px var(--primary-glow); transition: all 0.4s ease; }
+.hero h2 { font-size: 26px; font-weight: 900; color: var(--heading); letter-spacing: -0.02em; }
+.hero p { color: var(--text-secondary); margin-top: 8px; font-size: 15px; }
+
+/* 成员 */
+.member-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); transition: all 0.25s ease; }
+.member-item:last-child { border-bottom: none; }
+.member-item:hover { background: var(--primary-light); margin: 0 -20px; padding: 14px 20px; border-radius: 12px; border-bottom-color: transparent; }
+.member-item.me { background: var(--primary-light); margin: 0 -20px; padding: 14px 20px; border-radius: 12px; border-bottom: none; }
+.member-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--avatar-gradient); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; margin-right: 12px; flex-shrink: 0; box-shadow: 0 2px 8px var(--primary-glow); }
+.member-info { flex: 1; min-width: 0; }
+.member-name { font-weight: 700; font-size: 15px; color: var(--heading); }
+.member-stats { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+/* 评分 */
+.star-rating { display: flex; gap: 6px; justify-content: center; margin: 18px 0; }
+.star-rating button { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border); background: var(--card-solid); font-size: 15px; font-weight: 800; cursor: pointer; transition: all 0.25s ease; color: var(--text-secondary); }
+.star-rating button:hover { border-color: var(--primary); color: var(--primary); transform: scale(1.12); box-shadow: 0 0 12px var(--primary-glow); }
+.star-rating button.selected { border-color: var(--primary); background: var(--primary); color: #fff; box-shadow: 0 0 16px var(--primary-glow); transform: scale(1.08); }
+
+/* 规则卡片 */
+.rules-card { font-size: 13px; color: var(--text-secondary); line-height: 2.2; }
+.rules-card h5 { font-size: 14px; font-weight: 800; color: var(--heading); margin-bottom: 10px; }
+.rule-item { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; }
+.rule-dot { width: 22px; flex-shrink: 0; font-size: 15px; text-align: center; }
+
+/* 互评条目 */
+.review-target-item { padding: 14px 0; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s ease; border-radius: 10px; }
+.review-target-item:hover { background: var(--primary-light); padding: 14px 12px; margin: 0 -12px; border-bottom-color: transparent; }
+
+/* 赛博主题覆盖 */
+[data-theme="cyber"] .header { background: var(--header-bg); backdrop-filter: var(--glass-blur); border-bottom: 1px solid var(--border); }
+[data-theme="cyber"] .header-invite-code { color: var(--primary); text-shadow: 0 0 12px var(--primary-glow); }
+[data-theme="cyber"] .btn-primary { text-shadow: 0 0 8px rgba(0,0,0,0.3); }
+[data-theme="cyber"] .card::before { background: linear-gradient(90deg, transparent, rgba(0,255,200,0.1), transparent); }
+[data-theme="cyber"] .input-group input:focus, [data-theme="cyber"] .input-group textarea:focus, [data-theme="cyber"] .input-group select:focus { box-shadow: 0 0 0 4px var(--primary-light), 0 0 20px var(--primary-glow); }
+[data-theme="cyber"] .hero-icon { background: linear-gradient(135deg, #00FFC8, #BC8CFF); box-shadow: 0 8px 32px rgba(0,255,200,0.25); }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 主题 ─────────────────────────────────────────
+const Theme = {
+  _key: 'gpt_theme',
+  get() { return localStorage.getItem(this._key) || 'macaron'; },
+  icon() { return this.get() === 'macaron' ? '🌸' : '⚡'; },
+  set(name) {
+    localStorage.setItem(this._key, name);
+    document.documentElement.setAttribute('data-theme', name);
+  },
+  toggle() {
+    const next = this.get() === 'macaron' ? 'cyber' : 'macaron';
+    this.set(next);
+    return next;
+  },
+  // 创建主题切换按钮
+  btn() {
+    return h('div', {
+      className: 'theme-toggle',
+      title: '切换主题',
+      onclick: () => {
+        const next = this.toggle();
+        toast(next === 'cyber' ? '已切换至 ⚡ 赛博极简风' : '已切换至 🌸 元气马卡龙风');
+        renderProject();
+      }
+    }, this.icon());
+  }
+};
+Theme.set(Theme.get());
+
+// ── 状态 ─────────────────────────────────────────
+const state = {
+  project: null, members: [], tasks: [], checkins: [],
+  currentMemberId: null, activeTab: 'tasks', judgeWeights: { task: 35, checkin: 20, review: 30, time: 15 }
+};
+
+const API = {
+  async request(method, url, data) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (data) opts.body = JSON.stringify(data);
+    const res = await fetch(url, opts);
+    if (!res.ok) { const t = await res.text(); let m = t; try { m = JSON.parse(t).error || t; } catch {} throw new Error(m); }
+    try { return await res.json(); } catch { return { success: true }; }
+  },
+  get: (url) => API.request('GET', url),
+  post: (url, data) => API.request('POST', url, data),
+  patch: (url, data) => API.request('PATCH', url, data),
+  del: (url) => API.request('DELETE', url)
+};
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ── 持久化 ───────────────────────────────────────
+function saveMember(id) {
+  state.currentMemberId = id;
+  if (state.project) { localStorage.setItem('m_' + state.project.id, id); }
+}
+function restoreMember() {
+  if (!state.project) return;
+  const s = localStorage.getItem('m_' + state.project.id);
+  if (s && state.members.find(m => m.id === parseInt(s))) state.currentMemberId = parseInt(s);
+}
+async function refreshData() {
+  if (!state.project) return;
+  const [tasks, checkins] = await Promise.all([
+    API.get('/api/projects/' + state.project.id + '/tasks'),
+    API.get('/api/projects/' + state.project.id + '/checkins')
+  ]);
+  state.tasks = tasks; state.checkins = checkins;
+  state.members = (await API.get('/api/projects/code/' + state.project.invite_code)).members;
+}
+
+// ── 渲染引擎 ─────────────────────────────────────
+function h(tag, attrs, ...children) {
+  const el = typeof tag === 'string' ? document.createElement(tag) : tag;
+  if (attrs) {
+    Object.keys(attrs).forEach(k => {
+      const v = attrs[k];
+      if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'className') el.className = v;
+      else if (k === 'style' && typeof v === 'object' && !Array.isArray(v)) {
+        Object.keys(v).forEach(p => { if (typeof p === 'string' && Number.isNaN(Number(p))) el.style[p] = v[p]; });
+      } else if (k === 'innerHTML') el.innerHTML = v;
+      else el.setAttribute(k, v);
+    });
+  }
+  children.flat().forEach(c => {
+    if (c == null || c === false) return;
+    if (typeof c === 'string' || typeof c === 'number') el.appendChild(document.createTextNode(String(c)));
+    else if (c instanceof Node) el.appendChild(c);
+  });
+  return el;
+}
+function render(container, ...children) { container.innerHTML = ''; children.flat().forEach(c => { if (c instanceof Node) container.appendChild(c); }); }
+
+// ── 精力显示 ─────────────────────────────────────
+const EFFORT = { light: '🌱 不到1小时', medium: '📝 1-2小时', heavy: '🔥 2-4小时', core: '💪 4小时以上' };
+
+// ── 首页 ─────────────────────────────────────────
+function renderHome() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  const w = h('div', { className: 'container' });
+  const topBar = h('div', { style: { display: 'flex', justifyContent: 'flex-end', padding: '12px 16px 0' } }, Theme.btn());
+
+  const hero = h('div', { className: 'hero' }, h('div', { className: 'hero-icon' }, '📋'), h('h2', {}, '小组作业追踪'), h('p', {}, '分配任务 → 打卡推进 → 记录贡献 → 告别搭便车'));
+
+  const createCard = h('div', { className: 'card' },
+    h('h3', { style: { marginBottom: '18px', fontSize: '18px', fontWeight: 800, color: 'var(--heading)' } }, '🚀 创建新项目'),
+    h('div', { className: 'input-group' }, h('label', {}, '项目名称'), h('input', { id: 'create-name', placeholder: '例如：市场营销学小组作业' })),
+    h('div', { className: 'input-group' }, h('label', {}, '项目描述（选填）'), h('textarea', { id: 'create-desc', placeholder: '作业要求、截止日期等...' })),
+    h('div', { className: 'input-group' }, h('label', {}, '你的名字'), h('input', { id: 'create-creator', placeholder: '输入你的名字' })),
+    h('button', { className: 'btn btn-primary', onclick: async () => {
+      const name = document.getElementById('create-name').value.trim();
+      const desc = document.getElementById('create-desc').value.trim();
+      const cn = document.getElementById('create-creator').value.trim();
+      if (!name || !cn) return toast('请填写项目名称和你的名字');
+      try {
+        const r = await API.post('/api/projects', { name, description: desc, creatorName: cn });
+        const pd = await API.get('/api/projects/code/' + r.inviteCode);
+        state.project = pd; state.members = pd.members;
+        state.currentMemberId = state.members.find(m => m.name === cn)?.id;
+        saveMember(state.currentMemberId); state.activeTab = 'tasks';
+        await refreshData(); renderProject(); toast('项目创建成功！');
+      } catch(e) { toast('创建失败：' + e.message); }
+    }}, '创建项目')
+  );
+
+  const joinCard = h('div', { className: 'card' },
+    h('h3', { style: { marginBottom: '18px', fontSize: '18px', fontWeight: 800, color: 'var(--heading)' } }, '🔗 加入已有项目'),
+    h('div', { className: 'input-group' }, h('label', {}, '邀请码'), h('input', { id: 'join-code', placeholder: '输入6位邀请码', style: { textTransform: 'uppercase', letterSpacing: '6px', fontSize: '22px', textAlign: 'center', fontWeight: 800 } })),
+    h('div', { className: 'input-group' }, h('label', {}, '你的名字'), h('input', { id: 'join-name', placeholder: '输入你的名字' })),
+    h('button', { className: 'btn btn-primary', onclick: async () => {
+      const code = document.getElementById('join-code').value.trim().toUpperCase();
+      const name = document.getElementById('join-name').value.trim();
+      if (!code || !name) return toast('请填写邀请码和你的名字');
+      try {
+        const pd = await API.get('/api/projects/code/' + code);
+        const jr = await API.post('/api/projects/' + pd.id + '/join', { name });
+        state.project = pd; state.currentMemberId = jr.id;
+        saveMember(state.currentMemberId); state.activeTab = 'tasks';
+        await refreshData(); renderProject(); toast('加入成功！');
+      } catch(e) { toast('加入失败，请检查邀请码'); }
+    }}, '加入项目')
+  );
+
+  render(w, hero, createCard, h('div', { className: 'divider' }, '或者'), joinCard);
+  app.appendChild(w);
+}
+
+// ── 项目主页 ─────────────────────────────────────
+function renderProject() {
+  if (!state.project) { renderHome(); return; }
+  restoreMember();
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  const doneCount = state.tasks.filter(t => t.status === 'done').length;
+  const totalCount = state.tasks.length;
+  const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+  const header = h('div', { className: 'header' },
+    h('div', { className: 'header-left' },
+      h('div', { className: 'header-project-name' }, state.project.name),
+      h('div', { className: 'header-invite-code', onclick: () => { navigator.clipboard.writeText(state.project.invite_code); toast('邀请码已复制：' + state.project.invite_code); }
+      }, '📋 ' + state.project.invite_code + '（点击复制）')
+    ),
+    h('div', { className: 'header-actions' },
+      Theme.btn(),
+      h('button', { className: 'header-btn', onclick: () => showJudgeModal() }, '⚖️ 裁判'),
+      h('button', { className: 'header-btn danger', onclick: () => { state.project = null; state.currentMemberId = null; renderHome(); } }, '退出')
+    )
+  );
+
+  const prog = h('div', { className: 'container', style: { paddingBottom: '0' } },
+    h('div', { className: 'card', style: { padding: '16px 20px' } },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
+        h('span', { style: { fontSize: '13px', fontWeight: 700, color: 'var(--text-secondary)' } }, '📊 完成进度'),
+        h('span', { style: { fontSize: '15px', fontWeight: 800, color: 'var(--heading)' } }, doneCount + '/' + totalCount + ' · ' + pct + '%')
+      ),
+      h('div', { className: 'progress-bar' }, h('div', { className: 'progress-bar-inner', style: { width: pct + '%' } }))
+    )
+  );
+
+  const tabs = [['tasks','📋 任务'],['checkins','📝 打卡'],['members','👥 成员('+state.members.length+')'],['review','⭐ 互评'],['report','📊 报告']];
+  const tabBar = h('div', { className: 'container', style: { paddingBottom: '0' } },
+    h('div', { className: 'tabs' },
+      ...tabs.map(([k, l]) => h('div', { className: 'tab ' + (state.activeTab === k ? 'active' : ''), onclick: () => { state.activeTab = k; renderProject(); } }, l))
+    )
+  );
+
+  const content = h('div', { className: 'container' });
+  switch(state.activeTab) {
+    case 'tasks': renderTasks(content); break;
+    case 'checkins': renderCheckins(content); break;
+    case 'members': renderMembers(content); break;
+    case 'review': renderReview(content); break;
+    case 'report': renderReport(content); break;
+  }
+
+  app.appendChild(header); app.appendChild(prog); app.appendChild(tabBar); app.appendChild(content);
+}
+
+// ── 任务面板─────────────────────
+function renderTasks(container) {
+  container.innerHTML = '';
+  container.appendChild(h('button', { className: 'btn btn-outline', style: { width: '100%', marginBottom: '18px', padding: '12px', fontWeight: 700 }, onclick: () => showAddTaskModal() }, '＋ 添加任务'));
+
+  if (state.tasks.length === 0) {
+    container.appendChild(h('div', { className: 'empty' }, h('div', { className: 'empty-icon' }, '📝'), h('p', { style: { fontWeight: 700 } }, '还没有任务'), h('p', { className: 'text-secondary' }, '点击上方按钮创建第一个任务')));
+    return;
+  }
+
+  const groups = [
+    ['📌', '待开始', 'todo', '所有任务已分配'],
+    ['🔄', '进行中', 'doing', '暂无进行中的任务'],
+    ['✅', '已完成', 'done', '还没有完成的任务']
+  ];
+
+  groups.forEach(([emoji, title, status, emptyMsg]) => {
+    const tasks = state.tasks.filter(t => t.display_status === status || (status === 'done' && t.status === 'done' && !t.accepted));
+    const sec = h('div', { style: { marginBottom: '14px' } });
+    sec.appendChild(h('div', { className: 'section-title' }, emoji + ' ' + title + ' (' + tasks.length + ')'));
+
+    if (tasks.length === 0) {
+      sec.appendChild(h('p', { className: 'text-muted', style: { padding: '8px 0', fontStyle: 'italic' } }, emptyMsg));
+    } else {
+      const card = h('div', { className: 'card' });
+      tasks.forEach(task => {
+        const isMine = task.assigned_to === state.currentMemberId || task.assigned_to === null;
+
+        let statusTag;
+        if (task.status === 'todo') statusTag = h('span', { className: 'tag tag-todo' }, '待开始');
+        else if (task.status === 'doing') statusTag = h('span', { className: 'tag tag-doing' }, '进行中');
+        else if (task.status === 'done') statusTag = h('span', { className: 'tag tag-done' }, '已完成');
+
+        const meta = [statusTag];
+        if (task.assignee_name) meta.push('👤 ' + task.assignee_name);
+        else meta.push('👥 全组');
+        if (task.due_date) meta.push('📅 ' + task.due_date);
+
+        // 转交历史
+        const history = task.reassign_history || [];
+        let reassignEl = null;
+        if (history.length > 0) {
+          reassignEl = h('div', { className: 'reassign-log' },
+            ...history.map(hh => {
+              const fromName = state.members.find(m => m.id === hh.from)?.name || '未知';
+              const toName = state.members.find(m => m.id === hh.to)?.name || '未知';
+              return h('div', { className: 'reassign-log-item' }, '↗ ' + fromName + ' → ' + toName + (hh.reason ? '（' + hh.reason + '）' : ''));
+            })
+          );
+        }
+
+        const actions = [];
+        if (isMine && task.status === 'todo') {
+          actions.push(h('button', { className: 'btn btn-outline btn-sm', onclick: async () => { await API.patch('/api/tasks/' + task.id, { status: 'doing' }); await refreshData(); renderProject(); toast('已标记为进行中'); } }, '开始'));
+        }
+        if (isMine && task.status === 'doing') {
+          actions.push(h('button', { className: 'btn btn-success btn-sm', onclick: () => showSubmitModal(task) }, '标记完成'));
+        }
+        if (isMine && (task.status === 'todo' || task.status === 'doing')) {
+          actions.push(h('button', { className: 'btn btn-sm btn-outline', style: { fontSize: '11px' }, onclick: () => showReassignModal(task) }, '↗ 转交'));
+        }
+        if (isMine && task.status === 'done') {
+          actions.push(h('button', { className: 'btn btn-outline btn-sm', onclick: async () => { await API.patch('/api/tasks/' + task.id, { status: 'todo' }); await refreshData(); renderProject(); } }, '重做'));
+        }
+        if (isMine && task.status === 'todo') {
+          actions.push(h('button', { className: 'btn btn-sm btn-outline', style: { color: 'var(--danger)', borderColor: 'var(--danger)', fontSize: '11px' }, onclick: async () => { if (confirm('确定删除"' + task.title + '"吗？')) { await API.del('/api/tasks/' + task.id); await refreshData(); renderProject(); } } }, '✕'));
+        }
+
+        // 附件 + 备注 + 转交历史
+        const attachEls = [];
+        if (task.submit_note) {
+          attachEls.push(h('div', { style: { fontSize: '12px', color: 'var(--text-secondary)', marginTop: '6px', fontStyle: 'italic' } }, '💬 ' + task.submit_note));
+        }
+        if (task.attachments && task.attachments.length > 0) {
+          attachEls.push(h('div', { style: { marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '6px' } },
+            ...task.attachments.map((att, ai) =>
+              h('a', { href: att.path, target: '_blank', style: { display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 10px', background: 'var(--primary-light)', borderRadius: '8px', fontSize: '11px', color: 'var(--primary)', textDecoration: 'none', fontWeight: 600, transition: 'all 0.2s ease' },
+                onmouseenter: function() { this.style.background = 'var(--primary)'; this.style.color = '#fff'; },
+                onmouseleave: function() { this.style.background = 'var(--primary-light)'; this.style.color = 'var(--primary)'; }
+              }, '📎 ' + att.originalName)
+            )
+          ));
+        }
+        if (reassignEl) attachEls.push(reassignEl);
+
+        const item = h('div', { className: 'task-item' },
+          h('div', { className: 'task-info' },
+            h('div', { className: 'task-title-row' }, h('span', { className: 'task-title' }, task.title)),
+            h('div', { className: 'task-meta' }, ...meta.map((m, i) => i < meta.length - 1 ? [m, ' · '] : [m]).flat()),
+            ...attachEls
+          ),
+          actions.length > 0 ? h('div', { className: 'task-actions' }, ...actions) : ''
+        );
+        card.appendChild(item);
+      });
+      sec.appendChild(card);
+    }
+    container.appendChild(sec);
+  });
+}
+
+// ── 标记完成弹窗（含附件上传）─────────────────────
+function showSubmitModal(task) {
+  const existing = document.getElementById('submit-overlay');
+  if (existing) existing.remove();
+  const overlay = h('div', { className: 'modal-overlay show', id: 'submit-overlay' });
+
+  // 已有附件预览
+  const existingAttachments = task.attachments || [];
+  const attachPreview = existingAttachments.length > 0
+    ? h('div', { style: { marginBottom: '14px' } },
+        h('div', { style: { fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' } }, '已有附件 (' + existingAttachments.length + ')'),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
+          ...existingAttachments.map((att, ai) =>
+            h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 8px', background: 'var(--success-light)', borderRadius: '6px', fontSize: '11px', color: 'var(--success)', fontWeight: 600 } },
+              '📎 ' + att.originalName,
+              h('span', { style: { cursor: 'pointer', marginLeft: '4px', color: 'var(--danger)', fontWeight: 700, fontSize: '14px' },
+                onclick: async (e) => { e.stopPropagation(); await API.del('/api/tasks/' + task.id + '/attachments/' + ai); await refreshData(); overlay.remove(); showSubmitModal({ ...task, attachments: (task.attachments || []).filter((_, i) => i !== ai) }); }
+              }, '✕')
+            )
+          )
+        )
+      )
+    : '';
+
+  const modal = h('div', { className: 'modal', style: { maxWidth: '460px' } },
+    h('h3', {}, '📤 标记完成：' + task.title),
+    attachPreview,
+    h('div', { className: 'input-group' },
+      h('label', {}, '提交备注'),
+      h('textarea', { id: 'submit-note', placeholder: '说明你完成了什么、有什么需要注意的...', rows: 3 }, task.submit_note || '')
+    ),
+    h('div', { className: 'input-group' },
+      h('label', {}, '上传附件（截图、文档等，最多8个，每个≤20MB）'),
+      h('input', { type: 'file', id: 'submit-files', multiple: true, accept: '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.txt,.zip,.rar', style: { padding: '10px', fontSize: '13px' } })
+    ),
+    h('p', { className: 'text-muted', style: { margin: '0 0 16px' } }, '选中的文件将在点击"标记完成"时一起上传'),
+    h('div', { className: 'flex-row' },
+      h('button', { className: 'btn btn-outline', style: { flex: 1 }, onclick: () => overlay.remove() }, '取消'),
+      h('button', { className: 'btn btn-primary', style: { flex: 1 }, onclick: async () => {
+        const note = document.getElementById('submit-note').value.trim();
+        const fileInput = document.getElementById('submit-files');
+        const formData = new FormData();
+        formData.append('note', note);
+        if (fileInput.files) {
+          for (let i = 0; i < fileInput.files.length; i++) {
+            formData.append('files', fileInput.files[i]);
+          }
+        }
+        try {
+          const res = await fetch('/api/projects/' + state.project.id + '/tasks/' + task.id + '/submit', { method: 'POST', body: formData });
+          if (!res.ok) { const t = await res.text(); let m = t; try { m = JSON.parse(t).error || t; } catch {} throw new Error(m); }
+          await refreshData(); overlay.remove(); renderProject();
+          const newTask = state.tasks.find(t => t.id === task.id);
+          const attachCount = newTask?.attachments?.length || 0;
+          toast(attachCount > 0 ? '已标记完成，共 ' + attachCount + ' 个附件' : '已标记完成（无附件）');
+        } catch(e) { toast('提交失败：' + e.message); }
+      }}, '标记完成')
+    )
+  );
+
+  overlay.appendChild(modal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+// ── 转交弹窗 ─────────────────────────────────────
+function showReassignModal(task) {
+  const existing = document.getElementById('reassign-overlay');
+  if (existing) existing.remove();
+  const overlay = h('div', { className: 'modal-overlay show', id: 'reassign-overlay' });
+  const others = state.members.filter(m => m.id !== task.assigned_to);
+  if (others.length === 0) { toast('没有其他成员可以转交'); return; }
+
+  let selectedId = others[0].id;
+  const modal = h('div', { className: 'modal' },
+    h('h3', {}, '↗ 转交任务：' + task.title),
+    h('div', { className: 'input-group' }, h('label', {}, '转交给'),
+      h('select', { id: 'reassign-to' }, ...others.map(m => h('option', { value: String(m.id) }, m.name)))
+    ),
+    h('div', { className: 'input-group' }, h('label', {}, '转交原因'),
+      h('textarea', { id: 'reassign-reason', placeholder: '为什么转交？原因会记录在任务历史中', rows: 2 })
+    ),
+    h('div', { className: 'flex-row', style: { marginTop: '20px' } },
+      h('button', { className: 'btn btn-outline', style: { flex: 1 }, onclick: () => overlay.remove() }, '取消'),
+      h('button', { className: 'btn btn-primary', style: { flex: 1 }, onclick: async () => {
+        const toId = parseInt(document.getElementById('reassign-to').value);
+        const reason = document.getElementById('reassign-reason').value.trim();
+        await API.post('/api/tasks/' + task.id + '/reassign', { from_id: task.assigned_to, to_id: toId, reason });
+        await refreshData(); overlay.remove(); renderProject(); toast('任务已转交');
+      }}, '确认转交')
+    )
+  );
+  overlay.appendChild(modal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+// ── 添加任务弹窗 ──────────────────────────────────
+function showAddTaskModal() {
+  const existing = document.getElementById('task-modal-overlay');
+  if (existing) existing.remove();
+  const overlay = h('div', { className: 'modal-overlay show', id: 'task-modal-overlay' });
+  const modal = h('div', { className: 'modal' },
+    h('h3', {}, '添加新任务'),
+    h('div', { className: 'input-group' }, h('label', {}, '任务标题 *'), h('input', { id: 'task-title', placeholder: '例如：文献综述部分' })),
+    h('div', { className: 'input-group' }, h('label', {}, '任务描述（选填）'), h('textarea', { id: 'task-desc', placeholder: '任务的详细说明...' })),
+    h('div', { className: 'input-group' }, h('label', {}, '指派给'), h('select', { id: 'task-assignee' }, h('option', { value: '' }, '👥 全组共同'), ...state.members.map(m => h('option', { value: String(m.id) }, m.name)))),
+    h('div', { className: 'input-group' }, h('label', {}, '截止日期（选填）'), h('input', { id: 'task-due', type: 'date' })),
+    h('div', { className: 'flex-row', style: { marginTop: '20px' } },
+      h('button', { className: 'btn btn-outline', style: { flex: 1 }, onclick: () => overlay.remove() }, '取消'),
+      h('button', { className: 'btn btn-primary', style: { flex: 1 }, onclick: async () => {
+        const title = document.getElementById('task-title').value.trim();
+        if (!title) return toast('请输入任务标题');
+        const av = document.getElementById('task-assignee').value;
+        await API.post('/api/projects/' + state.project.id + '/tasks', { title, description: document.getElementById('task-desc').value.trim(), assigned_to: av ? parseInt(av) : null, due_date: document.getElementById('task-due').value || null });
+        await refreshData(); overlay.remove(); renderProject(); toast('任务已添加');
+      }}, '添加')
+    )
+  );
+  overlay.appendChild(modal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  setTimeout(() => document.getElementById('task-title').focus(), 250);
+}
+
+// ── 打卡（精力档位版）─────────────────────────────
+function renderCheckins(container) {
+  container.innerHTML = '';
+  const self = state.members.find(m => m.id === state.currentMemberId);
+  let selectedEffort = 'medium';
+
+  const formCard = h('div', { className: 'card' },
+    h('div', { style: { fontSize: '15px', fontWeight: 700, color: 'var(--heading)', marginBottom: '12px' } }, '✍️ 今日打卡 (' + (self?.name || '请先确认身份') + ')'),
+    h('div', { className: 'input-group' }, h('textarea', { id: 'checkin-content', placeholder: '简要描述你今天完成的工作...', rows: 3 })),
+    h('div', { className: 'input-group' },
+      h('label', {}, '今天投入了多少？'),
+      h('div', { className: 'effort-btns', id: 'effort-group' },
+        ['light','medium','heavy','core'].map(key =>
+          h('div', { className: 'effort-btn ' + (key === selectedEffort ? 'selected' : ''), onclick: () => {
+            selectedEffort = key;
+            document.querySelectorAll('#effort-group .effort-btn').forEach((b, i) => {
+              b.className = 'effort-btn ' + (['light','medium','heavy','core'][i] === key ? 'selected' : '');
+            });
+          }}, EFFORT[key])
+        )
+      )
+    ),
+    h('button', { className: 'btn btn-primary', style: { width: '100%' }, onclick: async () => {
+      const content = document.getElementById('checkin-content').value.trim();
+      if (!content) return toast('请填写工作内容');
+      if (!state.currentMemberId) return toast('请先在成员页确认身份');
+      await API.post('/api/projects/' + state.project.id + '/checkins', { member_id: state.currentMemberId, content, effort: selectedEffort });
+      document.getElementById('checkin-content').value = '';
+      await refreshData(); renderProject(); toast('打卡成功！✅');
+    }}, '提交打卡')
+  );
+  container.appendChild(formCard);
+
+  if (state.checkins.length === 0) {
+    container.appendChild(h('div', { className: 'empty' }, h('div', { className: 'empty-icon' }, '📭'), h('p', { style: { fontWeight: 700 } }, '还没有打卡记录'), h('p', { className: 'text-secondary' }, '让大家开始打卡，记录每天的工作进展')));
+    return;
+  }
+  const listCard = h('div', { className: 'card' }, h('div', { className: 'section-title' }, '📋 打卡记录'));
+  state.checkins.forEach(c => {
+    listCard.appendChild(h('div', { className: 'checkin-item' },
+      h('div', { className: 'checkin-header' },
+        h('span', { className: 'checkin-name' }, c.member_name),
+        h('span', { className: 'checkin-time' }, new Date(c.created_at).toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))
+      ),
+      h('div', { className: 'checkin-body' }, c.content),
+      c.effort ? h('div', { className: 'checkin-effort' }, '⏱ ' + (EFFORT[c.effort] || c.effort)) : ''
+    ));
+  });
+  container.appendChild(listCard);
+}
+
+// ── 成员 ─────────────────────────────────────────
+function renderMembers(container) {
+  container.innerHTML = '';
+  const card = h('div', { className: 'card' }, h('div', { className: 'section-title', style: { marginBottom: '4px' } }, '项目成员 (' + state.members.length + ')'));
+  state.members.forEach(m => {
+    const isMe = m.id === state.currentMemberId;
+    const tc = state.tasks.filter(t => t.assigned_to === m.id).length;
+    const vc = state.tasks.filter(t => t.assigned_to === m.id && t.status === 'done').length;
+    const cc = state.checkins.filter(c => c.member_id === m.id).length;
+    card.appendChild(h('div', { className: 'member-item ' + (isMe ? 'me' : '') },
+      h('div', { style: { display: 'flex', alignItems: 'center', flex: 1, minWidth: 0 } },
+        h('div', { className: 'member-avatar' }, m.name.charAt(0)),
+        h('div', { className: 'member-info' },
+          h('div', { className: 'member-name' }, m.name,
+            isMe ? h('span', { style: { fontSize: '11px', color: 'var(--primary)', marginLeft: '8px', fontWeight: 800 } }, '我') : ''
+          ),
+          h('div', { className: 'member-stats' }, '任务 ' + vc + '/' + tc + ' · 打卡 ' + cc + ' 次')
+        )
+      ),
+      h('button', { className: 'btn btn-outline btn-sm', style: isMe ? { cursor: 'default', opacity: 0.5 } : { fontWeight: 700 }, onclick: () => { if (!isMe) { saveMember(m.id); toast('已切换为 ' + m.name); renderProject(); } } }, isMe ? '已确认' : '切换为我')
+    ));
+  });
+  container.appendChild(card);
+  container.appendChild(h('p', { className: 'text-center text-muted', style: { marginTop: '10px' } }, '提示：点击"切换为我"确认身份'));
+}
+
+// ── 互评 ─────────────────────────────────────────
+function renderReview(container) {
+  container.innerHTML = '';
+  if (!state.currentMemberId) { container.appendChild(h('div', { className: 'empty' }, h('div', { className: 'empty-icon' }, '⚠️'), h('p', { style: { fontWeight: 700 } }, '请先在"成员"页确认你的身份'))); return; }
+  const others = state.members.filter(m => m.id !== state.currentMemberId);
+  if (others.length === 0) { container.appendChild(h('div', { className: 'empty' }, h('div', { className: 'empty-icon' }, '🤷'), h('p', { style: { fontWeight: 700 } }, '项目只有你一个人'))); return; }
+  const card = h('div', { className: 'card' },
+    h('h4', { style: { fontSize: '16px', fontWeight: 800, marginBottom: '6px', color: 'var(--heading)' } }, '⭐ 给组员打分'),
+    h('p', { className: 'text-secondary', style: { marginBottom: '8px' } }, '请公正评价。评分不会公开，仅用于贡献报告。'),
+    ...others.map(target => h('div', { className: 'review-target-item', onclick: () => showReviewModal(target) },
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, h('div', { className: 'member-avatar', style: { width: '38px', height: '38px', fontSize: '15px' } }, target.name.charAt(0)), h('span', { style: { fontWeight: 600, fontSize: '15px', color: 'var(--heading)' } }, target.name)),
+      h('span', { style: { color: 'var(--primary)', fontSize: '14px', fontWeight: 700 } }, '去评分 →')
+    ))
+  );
+  container.appendChild(card);
+}
+
+function showReviewModal(target) {
+  const existing = document.getElementById('review-modal-overlay');
+  if (existing) existing.remove();
+  const overlay = h('div', { className: 'modal-overlay show', id: 'review-modal-overlay' });
+  let score = 8;
+  const modal = h('div', { className: 'modal' },
+    h('h3', { style: { textAlign: 'center' } }, '给 ' + target.name + ' 打分'),
+    h('p', { className: 'text-secondary', style: { textAlign: 'center', marginBottom: '8px' } }, '1 = 贡献极少 · 10 = 贡献极大'),
+    h('div', { className: 'star-rating', id: 'star-row' }, ...[1,2,3,4,5,6,7,8,9,10].map(n => h('button', { className: n === score ? 'selected' : '', onclick: () => { score = n; document.querySelectorAll('#star-row button').forEach((b, i) => { b.className = (i + 1) <= n ? 'selected' : ''; }); } }, String(n)))),
+    h('div', { className: 'input-group', style: { marginTop: '18px' } }, h('label', {}, '评语（选填）'), h('textarea', { id: 'review-comment', placeholder: '简单说明打分理由...', rows: 2 })),
+    h('div', { className: 'flex-row', style: { marginTop: '18px' } },
+      h('button', { className: 'btn btn-outline', style: { flex: 1 }, onclick: () => overlay.remove() }, '取消'),
+      h('button', { className: 'btn btn-primary', style: { flex: 1 }, onclick: async () => {
+        await API.post('/api/projects/' + state.project.id + '/reviews', { reviewer_id: state.currentMemberId, target_id: target.id, score, comment: document.getElementById('review-comment').value.trim() });
+        overlay.remove(); toast('已给 ' + target.name + ' 评分：' + score + ' 分'); await refreshData();
+      }}, '提交评分')
+    )
+  );
+  overlay.appendChild(modal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+// ── 报告 ─────────────────────────────────────────
+async function renderReport(container) {
+  container.innerHTML = '';
+  try {
+    const weights = state.judgeWeights;
+    const report = await API.post('/api/projects/' + state.project.id + '/report', weights);
+    if (report.length === 0) { container.appendChild(h('div', { className: 'empty' }, h('div', { className: 'empty-icon' }, '📊'), h('p', { style: { fontWeight: 700 } }, '暂无数据'))); return; }
+    const card = h('div', { className: 'card' });
+    card.appendChild(h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' } },
+      h('h4', { style: { fontSize: '17px', fontWeight: 800, color: 'var(--heading)' } }, '🏆 贡献度排行'),
+      h('button', { className: 'btn btn-outline btn-sm', onclick: () => {
+        const text = report.map((r, i) => (i+1)+'. '+r.member_name+': '+r.score+'分 | 完成任务'+r.completed_tasks+'/'+r.total_tasks+' | 打卡'+r.checkin_days+'天 | 互评'+r.avg_review+'/10').join('\n');
+        navigator.clipboard.writeText(text); toast('报告已复制');
+      }}, '📋 复制报告')
+    ));
+    report.forEach((r, i) => {
+      let rc = 'normal'; if (i===0) rc='gold'; else if (i===1) rc='silver'; else if (i===2) rc='bronze';
+      card.appendChild(h('div', { className: 'report-item' },
+        h('div', { className: 'report-rank ' + rc }, String(i+1)),
+        h('div', { className: 'report-info' },
+          h('div', { className: 'report-name' }, r.member_name),
+          h('div', { className: 'report-detail' }, '完成任务 '+r.completed_tasks+'/'+r.total_tasks+' · 打卡 '+r.checkin_days+' 天 · 互评 '+r.avg_review+'/10' + (r.reassigned_out > 0 ? ' · 被转出 '+r.reassigned_out+' 次' : '')),
+          h('div', { className: 'progress-bar', style: { marginTop:'8px', height:'6px' } }, h('div', { className: 'progress-bar-inner', style: { width: r.score+'%' } }))
+        ),
+        h('div', { style: { textAlign:'right', marginLeft:'14px' } }, h('div', { className: 'report-score-val' }, String(r.score)), h('div', { className: 'text-muted' }, '分'))
+      ));
+    });
+    container.appendChild(card);
+    container.appendChild(h('div', { className: 'card rules-card' },
+      h('h5', {}, '📐 评分规则'),
+      h('div', { className: 'rule-item' }, h('span', { className: 'rule-dot' }, '📋'), h('span', {}, '任务完成率 占 '+weights.task+'% — 完成的任务数 ÷ 被分配的任务数')),
+      h('div', { className: 'rule-item' }, h('span', { className: 'rule-dot' }, '📝'), h('span', {}, '打卡天数 占 '+weights.checkin+'%')),
+      h('div', { className: 'rule-item' }, h('span', { className: 'rule-dot' }, '⭐'), h('span', {}, '组员互评 占 '+weights.review+'% — 大家给你的平均分')),
+      h('div', { className: 'rule-item' }, h('span', { className: 'rule-dot' }, '⏱'), h('span', {}, '投入精力 占 '+weights.time+'% — 档位制，不靠自填数字')),
+      h('div', { className: 'rule-item', style: { marginTop: '6px', color: 'var(--primary)', fontWeight: 600 } }, h('span', { className: 'rule-dot' }, '🔔'), h('span', {}, '被转交出去的任务不计入原负责人的完成数'))
+    ));
+  } catch(e) { container.appendChild(h('div', { className: 'empty' }, h('p', { style: { color: 'var(--danger)' } }, '加载失败：' + e.message))); }
+}
+
+// ── 裁判模式 ─────────────────────────────────────
+function showJudgeModal() {
+  const existing = document.getElementById('judge-overlay');
+  if (existing) existing.remove();
+  const overlay = h('div', { className: 'modal-overlay show', id: 'judge-overlay' });
+
+  const w = state.judgeWeights;
+  const total = w.task + w.checkin + w.review + w.time;
+
+  const modal = h('div', { className: 'modal', style: { maxWidth: '460px' } },
+    h('h3', { style: { textAlign: 'center' } }, '⚖️ 裁判模式'),
+    h('p', { className: 'text-secondary', style: { marginBottom: '20px', textAlign: 'center' } }, '调整评分权重。权重总和应为100，刷新后不影响当前设定。'),
+    h('div', { className: 'slider-group' },
+      h('label', {}, h('span', {}, '📋 任务完成率'), h('span', {}, h('span', { className: 'slider-val', id: 'w-task' }, String(w.task)), '%')),
+      h('input', { type: 'range', min: '0', max: '100', value: w.task, id: 'r-task', oninput: () => { document.getElementById('w-task').textContent = document.getElementById('r-task').value; } })
+    ),
+    h('div', { className: 'slider-group' },
+      h('label', {}, h('span', {}, '📝 打卡天数'), h('span', {}, h('span', { className: 'slider-val', id: 'w-checkin' }, String(w.checkin)), '%')),
+      h('input', { type: 'range', min: '0', max: '100', value: w.checkin, id: 'r-checkin', oninput: () => { document.getElementById('w-checkin').textContent = document.getElementById('r-checkin').value; } })
+    ),
+    h('div', { className: 'slider-group' },
+      h('label', {}, h('span', {}, '⭐ 组员互评'), h('span', {}, h('span', { className: 'slider-val', id: 'w-review' }, String(w.review)), '%')),
+      h('input', { type: 'range', min: '0', max: '100', value: w.review, id: 'r-review', oninput: () => { document.getElementById('w-review').textContent = document.getElementById('r-review').value; } })
+    ),
+    h('div', { className: 'slider-group' },
+      h('label', {}, h('span', {}, '⏱ 投入精力'), h('span', {}, h('span', { className: 'slider-val', id: 'w-time' }, String(w.time)), '%')),
+      h('input', { type: 'range', min: '0', max: '100', value: w.time, id: 'r-time', oninput: () => { document.getElementById('w-time').textContent = document.getElementById('r-time').value; } })
+    ),
+    h('p', { className: 'text-secondary', style: { textAlign: 'center', margin: '12px 0', fontWeight: 700 } }, '当前总和：' + total + '%' + (total !== 100 ? ' ⚠️ 不等于100，分数会按比例缩放' : ' ✅')),
+    h('div', { className: 'flex-row', style: { marginTop: '20px' } },
+      h('button', { className: 'btn btn-outline', style: { flex: 1 }, onclick: () => overlay.remove() }, '取消'),
+      h('button', { className: 'btn btn-primary', style: { flex: 1 }, onclick: () => {
+        state.judgeWeights = {
+          task: parseInt(document.getElementById('r-task').value),
+          checkin: parseInt(document.getElementById('r-checkin').value),
+          review: parseInt(document.getElementById('r-review').value),
+          time: parseInt(document.getElementById('r-time').value)
+        };
+        overlay.remove();
+        state.activeTab = 'report';
+        renderProject();
+        toast('权重已更新，报告已重新计算');
+      }}, '应用权重')
+    )
+  );
+  overlay.appendChild(modal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+// ── 启动 ─────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>

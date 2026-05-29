@@ -1,0 +1,13 @@
+{
+  "name": "group-project-tracker",
+  "version": "1.0.0",
+  "description": "大学生小组作业贡献追踪工具",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "multer": "^2.1.1"
+  }
+}
